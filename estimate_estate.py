@@ -27,10 +27,34 @@ def main():
     #Connect to the database, EPastore 04/02/2026
     con = duckdb.connect(os.path.join(os.path.dirname(os.path.abspath(__file__)),"my_database.duckdb"))
 
-    #Query the database to find count of properties with estimated value over 15 million USD
+    #Query the database to verify number of rows
     print(con.sql(f"""
         SELECT COUNT(*) FROM manhattan_property_sales;
     """))
+
+    #Query the database to explore columns
+    print(con.sql(f"""
+        SELECT * FROM manhattan_property_sales;
+    """))
+
+    #Calculate the price_per_sqft column
+    print(con.sql(f"""
+        SELECT 
+            NEIGHBORHOOD, 
+            ADDRESS, 
+            ZIP_CODE, 
+            BUILDING_CLASS, 
+            SQUARE_FEET, 
+            ROUND(SALE_PRICE/SQUARE_FEET,0) AS PRICE_PER_SQFT,
+            SALE_PRICE,
+            ROUND(SQUARE_FEET * (SALE_PRICE/SQUARE_FEET)) AS MARKET_VALUE 
+        FROM manhattan_property_sales;
+    """)) 
+
+    #Calculate the average price_per_sqft from previous values in same building class and sqft   
+
+    #Query the database to find count of properties with estimated value over 15 million USD
+
 
 if __name__ == "__main__":
     main()
