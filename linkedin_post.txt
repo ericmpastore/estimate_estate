@@ -1,0 +1,11 @@
+Many property sales records show a price of $0 — off-market transfers, family deeds, data gaps. That doesn't mean the property has no value. It means the data needs a smarter approach.
+
+For a recent Manhattan property sales analysis, I used a SQL window function to solve this:
+
+AVG(price_per_sqft) OVER (PARTITION BY zip_code, building_class)
+
+For every zero-sale property, this pulls the average price per square foot from sold comparables in the same zip code and building type — the same logic a real estate appraiser uses.
+
+Result: estimated market values for every property in the dataset, no rows dropped.
+
+Built with Python + DuckDB.

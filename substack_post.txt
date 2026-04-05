@@ -1,0 +1,17 @@
+How I Used a SQL Window Function to Estimate Manhattan Property Values
+
+Real-world data is messy. If you've ever worked with public property sales records, you know that a significant chunk of transactions show a sale price of zero. These aren't always mistakes — they're off-market transfers, family deeds, or records where the financial details simply weren't disclosed. But they create a real analytical problem: without a sale price, you can't calculate price per square foot, and without that, you can't estimate market value.
+
+I ran into this exact issue while analyzing Manhattan property sales data. My goal was to build a complete table showing estimated market value for every property in the dataset. But with hundreds of zero-sale records, a straightforward SALE_PRICE / SQUARE_FEET calculation would leave a gaping hole in the results.
+
+The fix was a SQL window function.
+
+Here's the core idea. For every property with a recorded sale, I calculated price per square foot normally. For zero-sale properties, I used AVG() OVER (PARTITION BY ZIP_CODE, BUILDING_CLASS) to borrow an estimate from comparable sold properties — same zip code, same building classification. This is exactly what a real estate appraiser does: find your comparables, average them, and apply the result to the subject property.
+
+The key technical detail is what makes window functions different from GROUP BY. A standard GROUP BY would collapse the dataset into one row per group, forcing me into a join just to attach the average back to individual rows. A window function computes the aggregate across each partition while keeping every original row intact. The result set stays the same shape, each row just gains a new column with the peer-group average.
+
+To make sure zero-sale rows didn't corrupt their own estimate, I set their RAW_PRICE_PER_SQFT to NULL in a preceding CTE. Since AVG() silently skips NULL values, the window average is calculated from sold properties only — then applied back to the zero-sale rows via a simple CASE statement.
+
+The full pipeline runs in Python using DuckDB, an embedded analytical database that lets you write production-grade SQL directly against local CSV files with zero infrastructure. If you're doing local data work and haven't tried it, it's worth an afternoon.
+
+Full code is available on my GitHub.
